@@ -14,7 +14,6 @@ from munkres import Munkres, print_matrix, make_cost_matrix
 
 from track import Track
 from im_utils import *
-from scipy.misc import imread, imsave
 from scipy.spatial.distance import cdist
 from copy import deepcopy
 from operator import itemgetter
@@ -37,12 +36,13 @@ class Tracker:
                  im_shape, save_dir=None, save_frames=False,
                  cam_motion=True, public_detections=None):
 
-        self.obj_detector = obj_detector
+        # Detector
+        self.obj_detector      = obj_detector
 
         self.inactive_patience = tracker_cfg.get('inactive_patience')
-        self.use_reid = tracker_cfg.get('use_reid', True)
+        self.use_reid          = tracker_cfg.get('use_reid', True)
 
-        self.im_shape = im_shape
+        self.im_shape          = im_shape
 
         self.tracks = []
         self.inactive_tracks = []
@@ -74,7 +74,7 @@ class Tracker:
         
         self.use_public = False
         if public_detections:
-            print("Using public detection")
+            print("--- Using public detection")
             self.public_detections = public_detections
             self.use_public = True
 
@@ -413,7 +413,8 @@ class Tracker:
         if self.save_frames:
             assert self.save_dir is not None
             plotted_im = plot_boxes(blob, matched_map)
-            imsave(osp.join(self.save_dir, "{:06d}".format(self.frame_number) + '.jpg'), plotted_im)
+            import imageio
+            imageio.v2.imsave(osp.join(self.save_dir, "{:06d}".format(self.frame_number) + '.jpg'), plotted_im)
 
         ####################
         # Generate Results #

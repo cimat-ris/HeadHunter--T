@@ -1,0 +1,1 @@
+python run_mot.py --base_dir /datasets/HT21/ --cfg_file config/config_reproduce.yaml --dataset all --save_path 'results' --save_frames True

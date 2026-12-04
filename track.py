@@ -1,6 +1,3 @@
-import os
-import sys
-
 from collections import Counter
 from glob import glob
 from tqdm import tqdm
@@ -9,7 +6,6 @@ import numpy as np
 import os.path as osp
 
 from im_utils import *
-from scipy.misc import imsave
 from copy import deepcopy
 from particleFilter import RoIPF
 

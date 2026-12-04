@@ -88,39 +88,43 @@ def read_public_det(det):
 
 
 # Get sequences of MOT Dataset
-datasets = ('HT-train', 'HT-test') if args.dataset == 'all' else (args.dataset, )
+datasets = ('train', 'test') if args.dataset == 'all' else (args.dataset, )
 for dset in datasets:
     mot_dir = osp.join(args.base_dir, dset)
     mot_seq = os.listdir(mot_dir)[args.start_ind:]
     mot_paths = sorted([osp.join(mot_dir, seq) for seq in mot_seq])
-
+    print("--- Sequences to be processed: ", mot_seq)
     # Create the required saving directories
     if args.save_frames:
+        print("--- Saving frames in ", args.save_path)
         save_paths = [osp.join(args.save_path, seq) for seq in mot_seq]
         _ = [os.makedirs(i, exist_ok=True) for i in save_paths]
         assert len(mot_paths) == len(save_paths)
 
     all_results = []
 
-
+    # Cycle over the sequences
     for ind, mot_p in enumerate(tqdm(mot_paths)):
         seqfile = osp.join(mot_p, 'seqinfo.ini')
         config = configparser.ConfigParser()
         config.read(seqfile)
-        c_width = int(config['Sequence']['imWidth'])
-        c_height = int(config['Sequence']['imHeight'])
+        c_width    = int(config['Sequence']['imWidth'])
+        c_height   = int(config['Sequence']['imHeight'])
         seq_length = int(config['Sequence']['seqLength'])
-        seq_ext = config['Sequence']['imExt']
-        seq_dir = config['Sequence']['imDir']
+        seq_ext    = config['Sequence']['imExt']
+        seq_dir    = config['Sequence']['imDir']
+        print(seq_dir, seq_length, seq_ext)
         cam_motion = bool(config['Sequence'].get('cam_motion', False))
-        seq_name = config['Sequence']['name']
-        traj_dir = osp.join(args.save_path, dset, mot_seq[ind])
+        seq_name   = config['Sequence']['name']
+        traj_dir   = osp.join(args.save_path, dset, mot_seq[ind])
         os.makedirs(traj_dir, exist_ok=True)
         traj_fname = osp.join(traj_dir, 'pred.txt')
-        log.info("Total length is " + str(seq_length))
-        im_shape = (c_height, c_width, 3)
-        im_path = osp.join(mot_p, seq_dir)
+        print("--- Total length is " + str(seq_length))
+        im_shape   = (c_height, c_width, 3)
+        im_path    = osp.join(mot_p, seq_dir)
+        print("--- Image path is " + im_path)
         seq_images = sorted(glob(osp.join(im_path, '*'+seq_ext)))
+        print("--- Images to be processed: ", seq_images)
         # Create detector and traktor
         detector = HeadHunter(net_cfg, det_cfg, im_shape, im_path).cuda()
         save_dir = save_paths[ind] if args.save_frames else None
